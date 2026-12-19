@@ -1,0 +1,128 @@
+# 非敏感配置，随仓库提交。凭据走环境变量 / .env（见 .env.example）。
+# 注意 TOML 语法：顶层键必须写在所有 [表] 之前。
+
+api_url = "https://fgo.wiki/api.php"
+user_agent = "FGOWikibot/0.1 (https://fgo.wiki/w/User:BotCathPalug)"
+
+# 要停用的内置规则 id，见 `wikibot rules`
+disabled_rules = []
+
+[client]
+timeout = 30.0       # 单次请求超时（秒）
+max_retries = 3      # 网络错误 / maxlag 的重试次数
+maxlag = 5           # MediaWiki maxlag 参数，机器人礼节
+read_batch_size = 50 # 一次 query 拉取的页面数（有 apihighlimits 可提到 500）
+concurrency = 4      # 并发读请求数，别把站点压垮
+edit_delay = 5.0     # 两次写入之间的间隔（秒）
+
+[namespace_names]
+4 = "Mooncell"
+6 = "文件"
+8 = "MediaWiki"
+10 = "模板"
+14 = "分类"
+102 = "属性"
+108 = "概念"
+274 = "微件"
+828 = "模块"
+3000 = "样板"
+3002 = "月之背面"
+
+[paths]
+cache_dir = "cache"       # 页面快照落盘目录
+report_dir = "reports"    # scan / plan 报告输出目录
+state_path = "state.json"
+game_data_dir = "1004"    # 国服主数据解包目录（mstSvt.json 等）
+
+# ---------------------------------------------------------------------------
+# 礼装国服翻译同步配置（`wikibot ce-cn` / `scripts/ce_cn_translate_apply.py`）
+# ---------------------------------------------------------------------------
+
+[ce_cn]
+start_id = 2229
+end_id = 2511
+# 前面漏掉官中解说的 2220~2222 及国服提前实装礼装
+extra_ids = [2220, 2221, 2222, 2541, 2550, 2685, 2709]
+# 国服尚未开放的礼装（与 Mooncell:Gameinfo/国服/灵基一览 cnskippedces 一致）
+skip_ids = [2283]
+# 国服和谐名（如西行者、祖政、周照、丹驹、暗匿者等）：站内保留非和谐标题，不改名
+no_rename_ids = [
+    2244, # 英灵星行：玄奘三藏（国服：西行者）
+    2275, # 英灵星行：巴沙洛缪＆蒂奇（国服：萨奇）
+    2325, # 英灵祝装：虞美人（国服：雏罂）
+    2328, # 英灵祝装：项羽（国服：重瞳）
+    2330, # 英灵祝装：呼延灼（国服：吾绰）
+    2337, # 英灵祝装：始皇帝（国服：祖政）
+    2338, # 英灵祝装：司马懿（国服：晋帝）
+    2342, # 英灵祝装：开膛手杰克（国服：雾都弃子）
+    2344, # 英灵祝装：徐福（国服：方巿）
+    2350, # 英灵祝装：赤兔马（国服：丹驹）
+    2375, # 英灵祝装：武则天（国服：周照）
+    2428, # 英灵星行：赤兔马（国服：丹驹）
+    2472, # 立于暗杀者之巅者（国服：暗匿者）
+]
+# 兜底检测：即便未列进 no_rename_ids，若国服名含以下和谐词而原名不含则跳过改名
+censored_terms = [
+    "西行者",
+    "萨奇",
+    "雏罂",
+    "重瞳",
+    "吾绰",
+    "祖政",
+    "晋帝",
+    "雾都弃子",
+    "方巿",
+    "丹驹",
+    "周照",
+    "暗匿者",
+]
+# 站内惯例：EXP 卡保留「概念礼装EXP卡：」前缀，仅更新冒号后的礼装名
+keep_exp_card_prefix = true
+# 复刻清玄惯例：移动页面与文件时不留重定向（需具备 suppressredirect 权限）
+suppress_redirect = true
+# 数据汇总页（由 Uksin bot 定时同步，但改名后仍同步替换以防短暂断链）
+data_pages = ["礼装图鉴/数据", "微件:CraftsList/data"]
+
+# ---------------------------------------------------------------------------
+# 通用批量扫描/迁移目标页面集合，命令行用 -t 选取。
+# namespace 见 https://fgo.wiki/api.php?action=query&meta=siteinfo&siprop=namespaces
+# ---------------------------------------------------------------------------
+
+[targets.ce]
+description = "概念礼装分类下的全部礼装页"
+namespaces = [0]
+category = "分类:概念礼装"
+
+[targets.template]
+description = "模板名字空间"
+namespaces = [10]
+exclude = ['/doc$', '/sandbox$', '/testcases$', '\.css$', '^模板:!$']
+
+[targets.widget]
+description = "微件名字空间（Widgets 扩展，内含原始 HTML/JS）"
+namespaces = [274]
+
+[targets.module]
+description = "Scribunto 模块"
+namespaces = [828]
+exclude = ['/doc$']
+
+[targets.sitecss]
+description = "站点级 CSS / JS / 小工具"
+namespaces = [8]
+include = ['\.css$', '\.js$', '\.json$']
+
+[targets.all]
+description = "模板 + 微件 + 模块 + 站点 CSS/JS，一次全扫"
+namespaces = [8, 10, 274, 828]
+
+# ---------------------------------------------------------------------------
+# 声明式正则规则：简单的「查找 → 替换」写在这里，改规则不用动代码。
+# ---------------------------------------------------------------------------
+
+# [[regex_rules]]
+# id = "example-rule"
+# description = "示例规则"
+# pattern = '旧写法'
+# replacement = '新写法'
+# flags = ""
