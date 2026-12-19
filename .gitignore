@@ -7,10 +7,6 @@ reports/
 state.json
 *.log
 
-# 游戏解包数据（体积较大，本地提供，不入库）
-1004/
-1004.zip
-
 # Python
 __pycache__/
 *.py[cod]
